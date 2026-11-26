@@ -1,0 +1,291 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How often can a circuit falsely certify quantum recovery?},pdfauthor={Robert Leshner}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\C}{\mathcal C}
+\newcommand{\R}{\mathcal R}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\supp}{\operatorname{supp}}
+\setlength{\emergencystretch}{1em}
+\title{How often can a circuit falsely certify\\quantum recovery?}
+\author{Robert Leshner}
+\date{Research note \(\cdot\) November 26, 2026}
+\begin{document}
+\maketitle
+
+Fix one dealer in a connected binary simple graph on \(N+1\) vertices. Each of
+the \(N\) players independently retains their share of an unknown qubit with
+probability \(p\). Let \(B\) be the surviving players. Ganguly's matroid
+circuit rule designates a family \(\C\) of approved coalitions. Write \(\R\)
+for the coalitions that can recover the whole qubit exactly. Assume, as in
+Ganguly's question, that \(\C\) is nonempty and any two members intersect.
+
+\begin{theorem}\label{th:main}
+The sharp supremum of the unconditional false-approval probability is
+\[
+ \sup_{G,d}\Prb_p(B\in\C\setminus\R)=
+ \begin{cases}
+  0 & p=0\text{ or }p=1,\\
+  p & 0<p\leq 1/2,\\
+  1 & 1/2<p<1.
+ \end{cases}
+\]
+The supremum ranges over finite connected graphs and designated dealers.
+For every interior \(p\) a sequence approaches the stated value, and each
+finite graph falls strictly below it.
+\end{theorem}
+
+At \(60\%\) retention, for example, there is a 5,134-player graph for which
+at least \(99.0028\%\) of \emph{all} erasure patterns, weighted by their
+probability, yield an approval although recovery is impossible. The players
+can learn one observable of the qubit. The erased shares can also reveal
+that observable, ruling out recovery of an arbitrary superposition.
+
+\paragraph{Upper bound.}
+For \(0<p\leq 1/2\) the product-measure intersection theorem \cite{intersect}
+gives \(\Prb_p(B\in\C)\leq p\). The full set is approved and recovers, so
+false approvals have probability at most \(p-p^N\). For \(1/2<p<1\) the
+empty and full sets are correct decisions, giving the strict bound
+\(1-p^N-(1-p)^N<1\). The endpoint probabilities follow as well.
+
+\paragraph{Why sharpness needs a construction.}
+We arrange for the surviving players to support a circuit witness and for
+the erased players to support a second copy of the same observable.
+These two events use different physical shares. Their simultaneous occurrence
+certifies a false approval. Neither event requires postselection.
+
+\newpage
+\section{Many ways to obtain an approval}
+Let \(M\) be binary adjacency. A graph-state stabilizer word has labels
+\((x,z)=(x,Mx)\), with \(00,10,01,11\) denoting \(I,X,Z,Y\).
+An \emph{admissible} word has no \(Y\). A group passes the circuit test when
+it and the dealer support an admissible word nonidentity at the dealer.
+Any supported word with a nonidentity dealer label certifies information.
+Recovery by \(B\) requires zero information in its complement.
+These facts are Ganguly's Proposition~5 and Theorem~9 \cite{ganguly}.
+Pauli phases do not affect any of the tests.
+
+Use the wheel on rim \(0,\ldots,5\) in cyclic order with hub \(6\), dealer
+\(0\), and distinguished player \(1\). Add \(k\) pairs of players
+\((t_i,v_i)\). Each \(t_i\) is adjacent to \(5,6,v_i\). Each \(v_i\) is
+adjacent to \(1,2,3,6,t_i\) and all other \(v_j\). Keep the wheel edges
+and add no others. Write \(G_u\) for the graph generator at \(u\).
+
+\begin{lemma}\label{lem:arms}
+The approved family is intersecting for every \(k\geq0\). For every \(i\),
+\(\{1,t_i,v_i\}\) is approved. The disjoint set \(\{2,3,4\}\) has information
+about the same dealer observable \(X\), for every \(k\).
+\end{lemma}
+\begin{proof}
+The two witnesses, up to signs, are
+\[
+  G_0G_{t_i}=X_0 Z_1 X_{t_i} Z_{v_i},\qquad
+  G_0G_2G_3G_4=X_0 Y_2 X_3 Y_4.
+\]
+The first word cancels \(Z\) on \(5,6\). For the second, each arm vertex
+has an even number of selected neighbors in \(\{0,2,3,4\}\).
+
+To prove intersection, suppose two admissible dealer words have disjoint
+player supports. Write \(T=\sum_i x_{t_i}\) and \(V=\sum_i x_{v_i}\) in
+\(\F\) for one word. The seven wheel labels depend on the arms only through
+\((T,V)\). At each arm the neighbor sums are
+\[
+ z_{t_i}=x_5+x_6+x_{v_i},\qquad
+ z_{v_i}=x_1+x_2+x_3+x_6+x_{t_i}+V+x_{v_i}.
+\]
+Each arm records four selection bits, two from each word. Their total is a
+sum of at most four linearly independent arm patterns appearing in the pair.
+Keep one arm for each pattern in such a sum and delete the rest. All four
+total parities stay fixed. Thus the wheel labels and all retained arm labels
+stay identical, giving a disjoint pair for some \(0\leq k\leq4\).
+
+The following exhaustive certificate rules this out. For every selector
+\(x\), compute \(z\) by adding the selected adjacency rows. If \(x\) and
+\(z\) are disjoint and \(0\in\supp(x)\cup\supp(z)\), retain the union
+with vertex \(0\) removed. Test every pair of retained supports, including
+a support paired with itself.
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Number of pairs \(k\)&0&1&2&3&4\\\midrule
+Admissible dealer words&20&47&116&299&800\\
+Distinct player supports&10&25&70&193&550\\
+Pairs with empty intersection&0&0&0&0&0\\\bottomrule\end{tabular}
+\end{center}
+\end{proof}
+
+\newpage
+\section{Keeping one observable available after loss}
+We replace selected players by encodings of their one qubit. For every block
+below, the stabilizer state of its input reference and its outputs is a real
+graph state up to local swaps of \(X,Z\). A word representing the logical
+label \((b,c)\) satisfies \(x\cdot z=bc\) on the outputs because the
+quadratic form \(Q(x,z)=x\cdot z\) vanishes on the joint state. A physical
+word with no \(Y\) therefore projects to an admissible logical label.
+
+\paragraph{Intersection under substitution.}
+An encoded stabilizer word projects to an outer word. Conversely physical
+representatives of an outer word's labels can be chosen block by block.
+Indeed the substitution takes the preimage of the outer stabilizer under the
+quotient maps from inner normalizers to their logical Pauli spaces.
+The inner stabilizers form its kernel, and the quotient preserves commutation.
+If a block itself has intersecting circuit approvals at its reference, any
+two admissible representatives of nonidentity logicals there share an output.
+Two admissible encoded dealer words project to admissible outer dealer words.
+They meet at an outer player and thus meet at a physical output of its block.
+The property iterates. These statements use stabilizer concatenation
+\cite{concat} and the quadratic identity above. The graph presentation and
+connectedness are justified on page~\pageref{sec:graph}.
+
+\paragraph{Reading \(Y\) from any one of \(m\) shares.}
+Take a complete graph on a reference and \(m\) outputs. Any two vertex
+generators multiply to \(YY\) on those two vertices. Hence any single output
+can supply logical \(Y\). In this complete graph \(z_i=x_i+\sum_jx_j\).
+Every nonzero admissible word therefore occupies every site. The block has
+intersecting approvals. If a random subset includes each site with probability
+\(q\), it can read \(Y\) whenever it is nonempty, with probability
+\(u_m(q)=1-(1-q)^m\).
+
+\paragraph{Reading \(X\) from a small random fraction of the shares.}
+Start at depth zero with a single share. At each new level use a plain
+seven-vertex wheel. Leave sites \(1,5,6\) unencoded, replace \(2,4\) by
+the complete-graph blocks above, and replace site \(3\) by the preceding
+level. For dealer \(0\) the two representations
+\[
+ X_0 Z_1 Z_5 Z_6,\qquad X_0 Y_2 X_3 Y_4
+\]
+give independent ways to read logical \(X\), since their output supports are
+disjoint. All blocks have intersecting approvals by Lemma~\ref{lem:arms} at
+\(k=0\) and the substitution argument. If \(H_s(q)\) is the success probability
+of this particular readout on a random subset, independence gives
+\[
+ H_0(q)=q,\qquad H_{s+1}(q)=q^3+(1-q^3)u_m(q)^2H_s(q).
+\]
+In \(s\) levels the chance of missing all direct triples is \((1-q^3)^s\).
+The chance that any of the \(2s\) complete-graph blocks is empty is at most
+\(2s(1-q)^m\). Consequently \(H_s(q)\to1\) for every fixed \(q>0\)
+as \(s=m\to\infty\), even when \(q\) is very small. This mechanism copies
+one classical observable and suffices to obstruct full quantum recovery.
+
+\newpage
+\section{The lower bound}
+On the graph of Lemma~\ref{lem:arms}, encode players \(2,4\) in the complete
+graphs and \(3\) in the depth-\(s\) wheel encoding. Leave \(1\) as one
+share for now. If \(1\) survives and any pair \(t_i,v_i\) both survive,
+the survivors are approved. Independently, the erased players can read
+the dealer's \(X\) whenever they can supply \(Y_2,X_3,Y_4\).
+Putting \(q=1-p\), this gives the joint lower bound
+\[
+  p\,[1-(1-p^2)^k]\,u_m(q)^2 H_s(q).
+\]
+With \(k=m=s\to\infty\) this tends to \(p\) for every fixed \(0<p<1\).
+In particular it attains the lower branch of Theorem~\ref{th:main} in
+the limit. The erased players have information with probability tending to
+one regardless of player \(1\), so full recovery has probability tending to zero.
+
+\paragraph{Above half retention.}
+Encode player \(1\) in \(r\) concatenated levels of the seven-qubit Steane
+code \cite{steane}. This block has intersecting approvals and supplies
+admissible logical \(Z\) on any qualifying set. For completeness, its pure
+\(X\) and \(Z\) stabilizer rows come from the simplex code whose columns
+are the seven nonzero triples. A qualifying subset contains the support of
+a word in the odd logical coset, hence contains a Fano line. Such lines
+always intersect. All three logicals have representatives on each line,
+including pure \(Z\). The numbers qualifying at sizes \(3,4,5,6,7\) are
+\(7,28,21,7,1\); a four-set contains at most one line and any five-set
+contains one. Its single-level probability \(f\) obeys
+\begin{align*}
+ f(p)&=7p^3-21p^5+21p^6-6p^7,\\
+ f(p)-p&=p(1-p)(2p-1)\,[1+3p(1-p)+3p^2(1-p)^2].
+\end{align*}
+Thus \(f^{\circ r}(p)\to1\) for \(1/2<p<1\). With \(r=0\) interpreted
+as identity, the finite bound for the entire construction is
+\[
+ \boxed{\Prb_p(B\in\C\setminus\R)\ \geq\
+ f^{\circ r}(p)\,[1-(1-p^2)^k]\,u_m(1-p)^2 H_s(1-p).}
+\]
+Let \(k,m,s,r\) tend to infinity with \(k=m=s\) on the upper branch.
+Every factor tends to one. This completes the proof of Theorem~\ref{th:main}.
+
+\paragraph{Finite examples.}
+The number of players is \(N=7^r+3+2m+s(3+2m)+2k\). The last column
+uses the displayed lower bound evaluated with rational arithmetic and rounded
+down. It need not count every false approval.
+\begin{center}\small
+\begin{tabular}{rrrrrrr}\toprule
+Retention \(p\)&Pairs \(k\)&\(Y\) copies \(m\)&Wheel depth \(s\)&Steane depth \(r\)&Players \(N\)&False approval\\\midrule
+0.25&98&6&10&0&362&\(\geq24.9005\%\)\\
+0.50&25&11&28&0&776&\(\geq49.0051\%\)\\
+0.60&14&14&37&3&1,549&\(\geq90.0391\%\)\\
+0.60&21&18&68&4&5,134&\(\geq99.0028\%\)\\\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\section{Graph realization, scope and verification}\label{sec:graph}
+The encodings used above have a simple graph presentation preserving the
+circuit test. For each block its reference and outputs have \(Q=0\), so the
+encoded stabilizer space also has \(Q=0\) by addition of the logical and
+physical quadratic contributions. In a row generator matrix \([X\mid Z]\),
+choose a column basis \(J\) of \(X\), including the dealer's nonzero column.
+The rows with zero \(X\)-part after row reduction span
+\((\operatorname{row}X)^\perp\) on their \(Z\)-parts, by commutation and
+dimension. Restricting this space to \(J^c\) is invertible. Swapping \(X,Z\)
+at \(J^c\) therefore makes the new \(X\)-part invertible. Normalize it to
+\([I\mid M]\). Commutation gives \(M=M^\top\) and \(Q=0\) gives zero
+diagonal. Local axis swaps preserve supports and admissibility.
+
+The resulting graph is connected with the stated player count. Each ingredient
+is a connected graph state, equivalently a pure state with no product
+factorization across a nontrivial bipartition. For a graph state this criterion
+follows from its Schmidt rank \(2^{\text{binary cut-rank}}\) across a cut.
+For the Steane block, the reference and seven outputs have CSS rows \((0,C)\)
+and \((1,\one)\) on each pure axis, where \(C\) is the simplex code. Their
+supports form the length-eight self-dual code with minimum weight four.
+No bipartition can split this code into independent components: each
+nontrivial component would itself be self-dual of minimum weight at least
+four, while the shorter part has length at most four and admits no such
+nonzero self-dual code. (At length four only one nonzero vector has weight four.)
+Thus the Steane reference state is connected as well.
+
+To check connectedness after one substitution, trace out the new outputs.
+The old exterior has rank two because the old port was maximally mixed.
+Any product decomposition of the composed pure state would factor this
+marginal across its two exterior subsets. If both were nonempty, one would
+have rank one and would already factor from the old connected state.
+Otherwise one factor would consist entirely of new outputs. Its marginal
+would also be pure in the inner reference state, since the encoded input
+was maximally mixed. This contradicts inner connectedness.
+
+\paragraph{Scope and reproducibility.}
+The supremum is pointwise in \(p\). For a fixed graph, \(B\) and its
+complement cannot both be approved. Consequently the false-approval
+probabilities at \(p\) and \(1-p\) sum to at most one.
+The Lean proof starts from Ganguly's graph-word criteria for approval and
+recovery. The supremum is proved in
+\href{https://github.com/rleshner/graph-state-false-approvals/blob/main/Solution.lean}{\texttt{Solution.lean}},
+strict nonattainment in
+\href{https://github.com/rleshner/graph-state-false-approvals/blob/main/Proof/SharpBounds.lean}{\texttt{Proof/SharpBounds.lean}},
+and the 5,134-player bound in
+\href{https://github.com/rleshner/graph-state-false-approvals/blob/main/Proof/FiniteGraphExample.lean}{\texttt{Proof/FiniteGraphExample.lean}}.
+Run \texttt{lake build} from the repository root to verify them.
+
+\paragraph{AI disclosure.}
+All work on this research note and its Lean formalization was completed by OpenAI Astra 6.2.
+
+\begin{thebibliography}{4}\small
+\bibitem{ganguly} S. Ganguly, \emph{Symplectic matroids, stabilizer codes, and
+quantum secret-sharing}, \href{https://arxiv.org/html/2611.27300v2}{arXiv:2611.27300v2} (2026), Prop.~5, Thm.~9 and Sect.~VI.
+\bibitem{intersect} P. C. Fishburn, P. Frankl, D. Freed, J. C. Lagarias and
+A. M. Odlyzko, \emph{Probabilities for intersecting systems and random subsets
+of finite sets}, \href{https://doi.org/10.1137/0607009}{SIAM J. Algebraic Discrete Methods \textbf{7} (1986), 73--79}.
+\bibitem{concat} S. Beigi, I. Chuang, M. Grassl, P. Shor and B. Zeng,
+\emph{Graph concatenation for quantum codes}, \href{https://doi.org/10.1063/1.3534799}{J. Math. Phys. \textbf{52} (2011), 022201}.
+\bibitem{steane} A. M. Steane, \emph{Multiple-particle interference and
+quantum error correction}, \href{https://doi.org/10.1098/rspa.1996.0136}{Proc. R. Soc. Lond. A \textbf{452} (1996), 2551--2577}.
+\end{thebibliography}
+\end{document}

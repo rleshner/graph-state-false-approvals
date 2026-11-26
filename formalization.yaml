@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Sharp false-approval probability in graph-state quantum secret sharing
+  description: >-
+    Each player independently keeps a share of one secret qubit with probability
+    p. A false approval occurs when Ganguly's circuit rule approves the surviving
+    group and it cannot recover the qubit. Among finite connected simple graphs
+    with one designated dealer and a nonempty, pairwise-intersecting family of
+    approved groups, the supremum of this probability is zero at p = 0 and
+    p = 1, equals p for 0 < p ≤ 1/2, and equals one for 1/2 < p < 1.
+  authors: [Robert Leshner]
+  responsible_maintainers: [Robert Leshner]
+  license: MIT
+
+classification:
+  arxiv: [quant-ph, math.CO]
+  msc2020: [81P45, 05D05]
+
+sources:
+  - title: How often can a circuit falsely certify quantum recovery?
+    authors: [Robert Leshner]
+    type: original-proof
+    relationship: other
+    location: "paper/false-approvals.tex, Theorem 1"
+    note: >-
+      This project's accompanying research note presents the sharp probability
+      and the family of graphs approaching it.
+  - title: Symplectic Matroids, Stabilizer Codes, and Quantum Secret-Sharing
+    authors: [Sayantan Ganguly]
+    type: preprint
+    id: https://arxiv.org/abs/2611.27300v2
+    location: "Proposition 5, Theorem 9 and Section VI, question 2"
+    relationship: background
+    note: >-
+      Ganguly defines circuit approval, characterizes recovery and asks when
+      circuit approval guarantees recovery. The probability question is posed
+      in the accompanying research note.
+  - title: Probabilities for Intersecting Systems and Random Subsets of Finite Sets
+    authors: [P. C. Fishburn, P. Frankl, D. Freed, J. C. Lagarias, A. M. Odlyzko]
+    type: article
+    id: https://doi.org/10.1137/0607009
+    relationship: background
+    note: >-
+      The intersecting-family probability bound gives the small-retention
+      upper bound. The Lean proof derives it from Mathlib's uniform
+      Erdős–Ko–Rado theorem.
+  - title: Graph concatenation for quantum codes
+    authors: [Salman Beigi, Isaac Chuang, Markus Grassl, Peter Shor, Bei Zeng]
+    type: article
+    id: https://doi.org/10.1063/1.3534799
+    relationship: background
+    note: Graph concatenation provides context for the encoded graph constructions.
+  - title: Multiple-particle interference and quantum error correction
+    authors: [A. M. Steane]
+    type: article
+    id: https://doi.org/10.1098/rspa.1996.0136
+    relationship: background
+    note: The seven-qubit Steane code is used to encode a distinguished share.
+
+related_formalizations:
+  - id: https://github.com/leanprover-community/mathlib4/blob/065356127b1dc0016f66b7283ce0ce2c4055aa55/Mathlib/Combinatorics/SetFamily/KruskalKatona.lean
+    relationship: builds-on
+    note: The proof uses Finset.erdos_ko_rado from this pinned Mathlib revision.
+
+status:
+  scope: >-
+    The compared theorem is pointwise in p, with an unrestricted finite number
+    of players. Its probability counts all retention outcomes. The proof
+    constructs eligible graphs approaching each interior value. Separate Lean
+    corollaries establish strictness for finite graphs and a concrete bound of
+    at least 99.0028% for 5,134 players at 60% retention.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: [OpenAI Astra 6.2]
+      tool_setup: >-
+        Parallel agents developed the graph constructions, combinatorial
+        arguments, probability bounds and Lean proofs. The work used Lean,
+        Mathlib, Lake, Comparator and finite computations in Python.
+  notes: >-
+    Robert Leshner directed the project. OpenAI Astra 6.2 completed all
+    mathematical work, wrote the research note and Lean code, and ran the checks.
+
+fidelity:
+  divergences: >-
+    The Lean predicates describe supports and dealer Pauli labels in binary
+    graph-state stabilizer words. Their interpretation as circuit approval
+    and exact recovery of an arbitrary qubit comes from Ganguly's Proposition
+    5 and Theorem 9. The formalization starts from these predicates. Its scope
+    is independent share erasure for one fixed dealer.
+
+review:
+  status: self-assessed
+  notes: >-
+    The agents checked the statement against the note and the published
+    graph criteria. A local macOS Comparator run matched the Challenge and
+    Solution, and the Lean, NanoDa and con-ron kernels accepted the proof.
+    The local run used no Linux sandbox. No independent human review is claimed.
+
+alignment:
+  namespace: WheelSecretSharing.SharpFalseApproval
+  statements:
+    - source: "paper/false-approvals.tex, Theorem 1 (supremum formula)"
+      lean: WheelSecretSharing.SharpFalseApproval.sharp_false_approval_probability
+      module: Solution
+      status: proved
+      note: The definition of eligibility fixes one dealer and requires connectedness and intersecting approvals.
