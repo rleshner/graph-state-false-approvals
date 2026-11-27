@@ -1,6 +1,7 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={How often can a circuit falsely certify quantum recovery?},pdfauthor={Robert Leshner}}
 \newtheorem{theorem}{Theorem}
@@ -18,15 +19,30 @@
 \begin{document}
 \maketitle
 
-Fix one dealer in a connected binary simple graph on \(N+1\) vertices. Each of
-the \(N\) players independently retains their share of an unknown qubit with
-probability \(p\). Let \(B\) be the surviving players. Ganguly's matroid
-circuit rule designates a family \(\C\) of approved coalitions. Write \(\R\)
-for the coalitions that can recover the whole qubit exactly. Assume, as in
-Ganguly's question, that \(\C\) is nonempty and any two members intersect.
+A dealer encodes one unknown qubit into shares. Which groups of players can
+put it back together? If two disjoint groups could each recover the qubit,
+they could make two copies of an unknown quantum state. Ganguly asks whether
+a rule based on matroid circuits reliably identifies groups that can recover
+whenever every two approved groups share a player
+\cite[Sect.~VI, Question~2]{ganguly}. Here a circuit is a minimal dependent
+set in the matroid associated with the graph. A wheel with one dealer and six players
+gives a negative answer. The rule approves three players who can tell
+two possible inputs apart. The other three players can distinguish those
+same inputs, which rules out perfect recovery of an arbitrary qubit by the
+approved group.
+
+\paragraph{How often can the rule be wrong?}
+We ask this further question under independent share loss. Each of the
+\(N\) players retains a share with probability \(p\). Write \(B\) for the
+surviving group, \(\C\) for the groups the rule approves, and \(\R\) for
+those that can recover the qubit. A false approval is the event
+\(B\in\C\setminus\R\). Its probability counts all trials, including those
+in which the surviving group receives no approval.
 
 \begin{theorem}\label{th:main}
-The sharp supremum of the unconditional false-approval probability is
+Consider finite connected binary simple graphs with at least one player and
+one designated dealer per graph. Suppose the approved family is nonempty
+and any two of its members intersect. Then
 \[
  \sup_{G,d}\Prb_p(B\in\C\setminus\R)=
  \begin{cases}
@@ -35,29 +51,92 @@ The sharp supremum of the unconditional false-approval probability is
   1 & 1/2<p<1.
  \end{cases}
 \]
-The supremum ranges over finite connected graphs and designated dealers.
-For every interior \(p\) a sequence approaches the stated value, and each
-finite graph falls strictly below it.
+For each fixed \(0<p<1\), a sequence of finite graphs approaches the
+displayed value. Each individual finite graph falls strictly below it.
 \end{theorem}
 
-At \(60\%\) retention, for example, there is a 5,134-player graph for which
-at least \(99.0028\%\) of \emph{all} erasure patterns, weighted by their
-probability, yield an approval although recovery is impossible. The players
-can learn one observable of the qubit. The erased shares can also reveal
-that observable, ruling out recovery of an arbitrary superposition.
+\paragraph{What the construction proves.}
+The ceiling of \(p\) up to half retention comes from the classical
+intersecting-family bound of Fishburn et al.~\cite{intersect}. Above half,
+the upper bound of one holds for any probability. Could the extra structure
+of a quantum code force false approvals to be rarer? We construct connected
+graph-state codes whose false-approval rates approach these ceilings. At
+exactly 50\% retention every finite graph stays below 50\% false approvals.
+At 51\% retention a suitable graph can exceed 99.9\%. A concrete example at
+60\% retention has 5,134 players and falsely certifies recovery in at least
+99.0028\% of all trials.
 
-\paragraph{Upper bound.}
+\newpage
+\section{Why the wheel defeats the overlap test}
+Label the rim of a hexagon \(0,1,2,3,4,5\) in cyclic order and join each
+rim vertex to a hub labelled \(6\). Choose rim vertex \(0\) as the dealer.
+The players are the other five rim vertices and the hub.
+\begin{center}
+\begin{minipage}{.26\linewidth}\centering
+\begin{tikzpicture}[x=.95cm,y=.95cm,
+  player/.style={circle,draw,fill=white,inner sep=0pt,minimum size=5.1mm,
+    font=\small},survivor/.style={player,fill=black!72,text=white}]
+  \foreach \i in {0,...,5} {\coordinate (v\i) at ({90-60*\i}:1.4);}
+  \coordinate (v6) at (0,0);
+  \draw[black!50] (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--cycle;
+  \foreach \i in {0,...,5} {\draw[black!50] (v6)--(v\i);}
+  \node[player,rectangle] at (v0) {0};
+  \foreach \i in {1,5,6} {\node[survivor] at (v\i) {\i};}
+  \foreach \i in {2,3,4} {\node[player] at (v\i) {\i};}
+\end{tikzpicture}
+\end{minipage}\hspace{.04\linewidth}%
+\begin{minipage}{.55\linewidth}\small
+The square is the dealer. The filled circles form the surviving group
+\(B=\{1,5,6\}\). The open circles form its complement \(D=\{2,3,4\}\).
+\end{minipage}
+\end{center}
+Every two circuit-approved groups on the wheel share a player, as verified
+in Lemma~\ref{lem:arms} with zero added pairs. The rule approves \(B\),
+but \(D\) can distinguish the two eigenstates of the secret's \(X\)
+observable. If \(B\) could recover an arbitrary qubit perfectly, the
+shares outside \(B\) could carry no information about the input. The
+information held by \(D\) rules out that recovery.
+
+The two claims can be checked directly from the graph. Let \(G_i\) denote
+its stabilizer generator at vertex \(i\). Up to signs, the relevant
+products of generators are
+\[
+ G_0=X_0 Z_1 Z_5 Z_6,\qquad G_0 G_2 G_3 G_4=X_0 Y_2 X_3 Y_4 .
+\]
+The first contains no \(Y\), so it witnesses circuit approval for \(B\).
+The second correlates the same dealer observable \(X_0\) with a measurement
+on \(D\). Two disjoint groups can therefore read the outcome of one
+measurement even though an unknown quantum state cannot be copied.
+At half retention all 64 surviving groups are equally likely. Applying the
+two graph tests to them gives exactly four false approvals,
+\(\{1,2,6\}\), \(\{1,5,6\}\), \(\{2,4,6\}\), and \(\{4,5,6\}\).
+The wheel's false-approval probability is therefore \(1/16\).
+
+This wheel answers Ganguly's Question~2. His Question~3 asks for a
+characterization of graphs where the two families agree for every dealer.
+That remains a separate problem \cite[Sect.~VI]{ganguly}.
+
+\paragraph{Where the upper bound comes from.}
+Among arbitrary intersecting families, the groups that contain player~1
+have approval probability \(p\). Requiring a strict majority also gives an
+intersecting family, and its approval probability tends to one for \(p>1/2\)
+as the number of players grows. These examples count approvals. To realize
+the same limits for \emph{false} approvals one also needs a graph code
+in which the surviving group frequently cannot recover.
+
 For \(0<p\leq 1/2\) the product-measure intersection theorem \cite{intersect}
 gives \(\Prb_p(B\in\C)\leq p\). The full set is approved and recovers, so
 false approvals have probability at most \(p-p^N\). For \(1/2<p<1\) the
 empty and full sets are correct decisions, giving the strict bound
-\(1-p^N-(1-p)^N<1\). The endpoint probabilities follow as well.
+\(1-p^N-(1-p)^N<1\). The endpoint probabilities follow as well. The Lean proof derives the weighted
+intersecting-family bound from Mathlib's fixed-size Erd\H{o}s--Ko--Rado
+theorem by pairing layers of complementary sizes.
 
-\paragraph{Why sharpness needs a construction.}
-We arrange for the surviving players to support a circuit witness and for
-the erased players to support a second copy of the same observable.
-These two events use different physical shares. Their simultaneous occurrence
-certifies a false approval. Neither event requires postselection.
+To prove sharpness we build on the wheel. The surviving players get many
+ways to pass the circuit test. Independently, a different set of lost
+shares can carry information about the same dealer observable. When both
+events occur the approval is false. The construction makes this happen
+often while preserving intersection among all approved groups.
 
 \newpage
 \section{Many ways to obtain an approval}
@@ -70,8 +149,7 @@ Recovery by \(B\) requires zero information in its complement.
 These facts are Ganguly's Proposition~5 and Theorem~9 \cite{ganguly}.
 Pauli phases do not affect any of the tests.
 
-Use the wheel on rim \(0,\ldots,5\) in cyclic order with hub \(6\), dealer
-\(0\), and distinguished player \(1\). Add \(k\) pairs of players
+Start with the wheel above and distinguish player \(1\). Add \(k\) pairs of players
 \((t_i,v_i)\). Each \(t_i\) is adjacent to \(5,6,v_i\). Each \(v_i\) is
 adjacent to \(1,2,3,6,t_i\) and all other \(v_j\). Keep the wheel edges
 and add no others. Write \(G_u\) for the graph generator at \(u\).
@@ -214,7 +292,9 @@ Every factor tends to one. This completes the proof of Theorem~\ref{th:main}.
 \paragraph{Finite examples.}
 The number of players is \(N=7^r+3+2m+s(3+2m)+2k\). The last column
 uses the displayed lower bound evaluated with rational arithmetic and rounded
-down. It need not count every false approval.
+down. These sizes suffice for the displayed bounds. The construction addresses the
+worst case over connected graphs of unrestricted size and degree. It gives no estimate of typical failure rates or of the
+physical resources needed to implement the codes.
 \begin{center}\small
 \begin{tabular}{rrrrrrr}\toprule
 Retention \(p\)&Pairs \(k\)&\(Y\) copies \(m\)&Wheel depth \(s\)&Steane depth \(r\)&Players \(N\)&False approval\\\midrule
@@ -265,19 +345,21 @@ was maximally mixed. This contradicts inner connectedness.
 The supremum is pointwise in \(p\). For a fixed graph, \(B\) and its
 complement cannot both be approved. Consequently the false-approval
 probabilities at \(p\) and \(1-p\) sum to at most one.
-The Lean proof starts from Ganguly's graph-word criteria for approval and
-recovery. The supremum is proved in
-\href{https://github.com/rleshner/graph-state-false-approvals/blob/main/Solution.lean}{\texttt{Solution.lean}},
+Lean takes two graph-word predicates as its starting point. Their equivalence
+to circuit approval and quantum recovery is supplied by Ganguly's November
+2026 preprint \cite[Prop.~5, Thm.~9]{ganguly} and lies outside the formalization.
+The supremum is proved in
+\href{https://github.com/rleshner/graph-state-false-approvals/blob/37a180a8e66db9fde0636d273f37f9c64df44c7b/Solution.lean}{\texttt{Solution.lean}},
 strict nonattainment in
-\href{https://github.com/rleshner/graph-state-false-approvals/blob/main/Proof/SharpBounds.lean}{\texttt{Proof/SharpBounds.lean}},
+\href{https://github.com/rleshner/graph-state-false-approvals/blob/37a180a8e66db9fde0636d273f37f9c64df44c7b/Proof/SharpBounds.lean}{\texttt{Proof/SharpBounds.lean}},
 and the 5,134-player bound in
-\href{https://github.com/rleshner/graph-state-false-approvals/blob/main/Proof/FiniteGraphExample.lean}{\texttt{Proof/FiniteGraphExample.lean}}.
+\href{https://github.com/rleshner/graph-state-false-approvals/blob/37a180a8e66db9fde0636d273f37f9c64df44c7b/Proof/FiniteGraphExample.lean}{\texttt{Proof/FiniteGraphExample.lean}}.
 Run \texttt{lake build} from the repository root to verify them.
 
 \paragraph{AI disclosure.}
 All work on this research note and its Lean formalization was completed by OpenAI Astra 6.2.
 
-\begin{thebibliography}{4}\small
+\begin{thebibliography}{4}\small\setlength{\itemsep}{2pt}
 \bibitem{ganguly} S. Ganguly, \emph{Symplectic matroids, stabilizer codes, and
 quantum secret-sharing}, \href{https://arxiv.org/html/2611.27300v2}{arXiv:2611.27300v2} (2026), Prop.~5, Thm.~9 and Sect.~VI.
 \bibitem{intersect} P. C. Fishburn, P. Frankl, D. Freed, J. C. Lagarias and
